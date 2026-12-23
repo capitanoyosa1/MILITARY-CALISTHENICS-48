@@ -38,13 +38,6 @@ jobs:
             > "$PACKAGE_DIR/README.txt"
           rm -f MILITARY-CALISTHENICS-48-PWA.zip
           zip -X -r MILITARY-CALISTHENICS-48-PWA.zip "$PACKAGE_DIR"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add MILITARY-CALISTHENICS-48-PWA.zip
-          if ! git diff --cached --quiet; then
-            git commit -m "Add downloadable Military Calisthenics PWA ZIP"
-            git push
-          fi
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
