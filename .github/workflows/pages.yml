@@ -1,7 +1,8 @@
 name: Deploy Military Calisthenics PWA
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 permissions:
   contents: write
@@ -28,13 +29,13 @@ jobs:
           mkdir -p "$PACKAGE_DIR/icons"
           cp index.html manifest.webmanifest sw.js "$PACKAGE_DIR/"
           cp icons/icon.svg "$PACKAGE_DIR/icons/"
-          cat > "$PACKAGE_DIR/README.txt" <<'EOF'
-MILITARY CALISTHENICS 48+ - Android PWA
-Package contents: index.html, manifest.webmanifest, sw.js, icons/icon.svg.
-To use as an installed app, publish the files to an HTTPS host such as GitHub Pages.
-On Android, open the published site in Chrome and choose Install app or Add to Home screen.
-This is the recovered interactive prototype and PWA shell; it is not the complete 12-week exercise prescription.
-EOF
+          printf '%s\n' \
+            'MILITARY CALISTHENICS 48+ - Android PWA' \
+            'Package contents: index.html, manifest.webmanifest, sw.js, icons/icon.svg.' \
+            'To use as an installed app, publish the files to an HTTPS host such as GitHub Pages.' \
+            'On Android, open the published site in Chrome and choose Install app or Add to Home screen.' \
+            'This is the recovered interactive prototype and PWA shell; it is not the complete 12-week exercise prescription.' \
+            > "$PACKAGE_DIR/README.txt"
           rm -f MILITARY-CALISTHENICS-48-PWA.zip
           zip -X -r MILITARY-CALISTHENICS-48-PWA.zip "$PACKAGE_DIR"
           git config user.name "github-actions[bot]"
