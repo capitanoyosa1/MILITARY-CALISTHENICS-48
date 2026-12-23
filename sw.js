@@ -1,4 +1,4 @@
-const CACHE_NAME = "mc48-v2";
+const CACHE_NAME = "mc48-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -18,7 +18,8 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+        keys.filter(key => key.startsWith("mc48-") && key !== CACHE_NAME)
+          .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );
@@ -33,8 +34,22 @@ self.addEventListener("fetch", event => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(request);
 
+    // For page navigation, prefer the newest version and fall back offline.
+    if (request.mode === "navigate") {
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) {
+          await cache.put("./index.html", response.clone());
+        }
+        return response;
+      } catch (error) {
+        return (await cache.match("./index.html")) || Response.error();
+      }
+    }
+
+    // Static same-origin assets remain available offline.
+    const cached = await cache.match(request);
     if (cached) return cached;
 
     try {
@@ -44,10 +59,7 @@ self.addEventListener("fetch", event => {
       }
       return response;
     } catch (error) {
-      if (request.mode === "navigate") {
-        return (await cache.match("./index.html")) || Response.error();
-      }
-      return cached || Response.error();
+      return Response.error();
     }
   })());
 });
