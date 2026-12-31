@@ -18,6 +18,7 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#051427f2;bor
 nav button{flex:1;background:none;border:0;font-size:12px;color:var(--mut);padding:4px 0}nav button b{display:block;font-size:21px}nav button.on{color:var(--gold)}
 details{margin:8px 0}summary{cursor:pointer;font-weight:700}.info h3{margin-top:12px;color:var(--gold)}.info .warning,.warn{background:#3b2d0c;border-left:4px solid var(--gold);border-radius:10px;padding:11px;margin:10px 0}.info .good{background:#0f3a2a;border-radius:10px;padding:11px}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 3px;border-bottom:1px solid var(--line);text-align:left}
+.fig{border-radius:16px;overflow:hidden;border:2px solid #f2c14e88;line-height:0;cursor:pointer}.cap{font-size:19px;font-weight:800;color:var(--gold);text-align:center;margin:8px 0;min-height:28px}.cheer{text-align:center;font-style:italic;color:var(--mut);margin:0}
 </style></head><body><main id="app"></main>
 <nav id="nav"></nav>
 <script>
@@ -80,18 +81,72 @@ function chart(title,P,color,goal){let h='<div class="card"><h3>'+title+'</h3>';
  h+='<polyline fill="none" stroke="'+color+'" stroke-width="3" points="'+P.map(x=>X(x.date)+','+Y(x.v)).join(' ')+'"/>'+P.map(x=>'<circle cx="'+X(x.date)+'" cy="'+Y(x.v)+'" r="4" fill="'+color+'"/>').join('');
  const l=P[P.length-1];h+='<text x="'+Math.min(X(l.date),318)+'" y="'+(Y(l.v)-9)+'" fill="#fff" font-size="12" text-anchor="middle">'+Math.round(l.v*10)/10+'</text><text x="34" y="145" fill="#9db4d0" font-size="10">'+P[0].date+'</text><text x="332" y="145" fill="#9db4d0" font-size="10" text-anchor="end">'+l.date+'</text></svg>';
  return h+'</div>'}
+const SIT={hd:[82,50],sh:[82,78],hp:[82,124],kn:[128,126],an:[130,174],to:[149,178],el:[88,104],ha:[112,118]};
+const STL={hd:[80,36],sh:[78,64],hp:[78,114],kn:[80,148],an:[80,178],to:[98,182],el:[84,90],ha:[87,114]};
+const HEE={hd:[112,38],sh:[112,66],hp:[112,114],kn:[112,148],an:[112,178],to:[130,182],el:[136,86],ha:[164,70]};
+const CALF={hd:[114,44],sh:[108,70],hp:[92,114],kn:[124,142],an:[122,178],to:[140,182],kn2:[68,146],an2:[46,178],to2:[62,182],el:[132,90],ha:[164,74]};
+const FR={hd:[100,48],s:[100,78],le:[68,106],lh:[64,132],re:[132,106],rh:[136,132]};
+const P=(b,o)=>Object.assign({},b,o);
+const FIG=[
+{v:'side',a:P(SIT,{el:[80,106],ha:[99,107],belly:[0]}),b:P(SIT,{el:[82,106],ha:[108,107],belly:[9]}),glow:[[96,104]],cap:['Suelta el aire despacio','Toma aire: infla el abdomen']},
+{v:'front',a:FR,b:P(FR,{s:[100,66],le:[68,92],lh:[62,118],re:[132,92],rh:[138,118]}),glow:[[76,74],[124,74]],arrow:['M66 74C46 46 34 80 56 92','M134 74C154 46 166 80 144 92'],cap:['Hombros relajados','Súbelos y llévalos atrás']},
+{v:'side',zoom:'56 76 144 120',spin:1,a:P(SIT,{an:[140,162],to:[158,162]}),b:P(SIT,{an:[140,162],to:[158,162]}),arrow:['M170 150C184 164 172 184 154 180'],cap:['Dibuja un círculo con la punta','Cambia de sentido']},
+{v:'side',zoom:'56 76 144 120',a:P(SIT,{an:[130,176],to:[147,162]}),b:P(SIT,{an:[130,163],to:[145,181]}),glow:[[129,150]],cap:['Puntas arriba','Talones arriba']},
+{v:'side',a:SIT,b:P(SIT,{kn:[130,122],an:[178,126],to:[183,108]}),glow:[[108,118]],arrow:['M158 172C178 166 186 154 186 140'],cap:['Pie en el suelo','Estira la rodilla']},
+{v:'side',a:P(SIT,{g:[0]}),b:P(SIT,{g:[1]}),glow:[[80,124]],cap:['Relaja','Aprieta 3 segundos y respira']},
+{v:'back',a:FR,b:P(FR,{le:[58,102],lh:[52,128],re:[142,102],rh:[148,128],pinch:[9]}),glow:[[100,90]],arrow:['M58 86L84 86','M142 86L116 86'],cap:['Brazos a los lados','Junta las escápulas']},
+{v:'side',wall:'l',a:STL,b:P(STL,{el:[108,66],ha:[137,64]}),glow:[[86,66]],arrow:['M118 112C140 106 148 94 148 80'],cap:['Espalda en la pared','Sube solo hasta los hombros']},
+{v:'side',wall:'r',a:HEE,b:P(HEE,{hd:[112,25],sh:[112,53],hp:[112,101],kn:[113,135],an:[115,165],to:[129,182],el:[138,74]}),glow:[[108,150]],arrow:['M82 172L82 140'],cap:['Pies apoyados','Sube los talones']},
+{v:'side',wall:'r',a:CALF,b:P(CALF,{hd:[128,50],sh:[121,75],hp:[103,119],kn:[140,146],kn2:[75,150],el:[143,95]}),glow:[[60,164]],arrow:['M76 100L100 100'],cap:['Un pie atrás, talón apoyado','Avanza y mantén 15 s']},
+{v:'front',a:FR,b:P(FR,{le:[90,100],lh:[146,92],re:[130,112],rh:[103,98]}),glow:[[76,80]],arrow:['M44 82L60 82'],cap:['Sentado derecho','Cruza el brazo y sostén']},
+{v:'front',a:FR,b:P(FR,{hd:[84,55]}),glow:[[114,66]],arrow:['M112 20C96 8 76 14 68 30'],cap:['Mira al frente','Oreja hacia el hombro']}];
+const mix=(a,b,t)=>{const o={};for(const k in Object.assign({},a,b)){const x=a[k]||b[k].map(()=>0),y=b[k]||a[k].map(()=>0);o[k]=x.map((v,i)=>v+(y[i]-v)*t)}return o};
+const SKIN='#d9996b',SKIN2='#b97d55',SHIRT='#2477c9',SHIRT2='#185894',PANT='#1c2b45',PANT2='#111d31';
+const seg=(a,b,w,c)=>'<path d="M'+a[0]+' '+a[1]+'L'+b[0]+' '+b[1]+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" fill="none"/>';
+const dot=(p,r,c,x='')=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+c+'" '+x+'/>';
+const along=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const leg=(hp,kn,an,to,f)=>seg(hp,kn,19,f?PANT2:PANT)+seg(kn,an,12,f?SKIN2:SKIN)+seg(hp,along(hp,kn,.9),19,f?PANT2:PANT)+seg(an,to,11,f?'#8793a5':'#eef2f7')+seg([an[0],an[1]+5],[to[0],to[1]+4],4,'#e0a526');
+const arm=(sh,el,ha,f)=>seg(sh,el,11,f?SKIN2:SKIN)+seg(sh,along(sh,el,.55),13,f?SHIRT2:SHIRT)+seg(el,ha,9,f?SKIN2:SKIN)+dot(ha,6,f?SKIN2:SKIN);
+function head(p,view){const [x,y]=p;if(view==='back')return dot(p,16,SKIN)+dot([x,y-2],15,'#6f747c');
+ const hair='<path d="M'+(x-16)+' '+(y-1)+'C'+(x-15)+' '+(y-23)+' '+(x+15)+' '+(y-23)+' '+(x+16)+' '+(y-3)+'C'+(x+6)+' '+(y-11)+' '+(x-8)+' '+(y-10)+' '+(x-16)+' '+(y-1)+'z" fill="#6f747c"/>';
+ if(view==='front')return dot(p,16,SKIN)+hair+dot([x-6,y],2,'#27201c')+dot([x+6,y],2,'#27201c')+'<path d="M'+(x-6)+' '+(y+7)+'q6 5 12 0" stroke="#5a2f22" stroke-width="2" fill="none" stroke-linecap="round"/>';
+ return dot(p,15,SKIN)+hair+dot([x+9,y-1],2,'#27201c')+dot([x+15,y+3],3,SKIN)+'<path d="M'+(x+6)+' '+(y+8)+'q4 3 8 0" stroke="#5a2f22" stroke-width="2" fill="none" stroke-linecap="round"/>'}
+const BG='<rect x="0" y="0" width="200" height="200" fill="#123a66"/><rect y="70" width="200" height="60" fill="#3c6d99"/><rect y="104" width="200" height="30" fill="#c98a5c"/><circle cx="166" cy="112" r="20" fill="#ffd777"/><rect y="124" width="200" height="40" fill="#0f4470"/><path d="M0 134q25-5 50 0t50 0 50 0 50 0" stroke="#5c93bd" stroke-width="2" fill="none"/><rect y="156" width="200" height="44" fill="#8a5a36"/><path d="M0 170H200M0 186H200" stroke="#6d4528" stroke-width="1.5"/>';
+function drawFig(i,t,clock){const F=FIG[i],p=mix(F.a,F.b,t);if(F.spin){const g=clock*3.2;p.to=[p.an[0]+18*Math.cos(g),p.an[1]+18*Math.sin(g)]}
+ let s=BG;const glow=(F.glow||[]).map(g=>dot(g,17,'#ff8a1f','opacity="'+(.18+.5*t)+'"')+dot(g,9,'#ffb347','opacity="'+(.2+.6*t)+'"')).join('');
+ if(F.v==='side'){
+  if(F.wall){const x=F.wall==='l'?52:170;s+='<rect x="'+x+'" y="0" width="14" height="186" fill="#d8dee8"/><rect x="'+x+'" y="0" width="3" height="186" fill="#aab4c4"/>'}
+  else s+=seg([60,76],[64,134],8,'#a8743f')+seg([62,134],[118,134],9,'#c08a4d')+seg([68,138],[68,184],7,'#8b5e33')+seg([112,138],[112,184],7,'#8b5e33');
+  const off=q=>[q[0]-7,q[1]-3],k2=p.kn2||off(p.kn),a2=p.an2||off(p.an),t2=p.to2||off(p.to);
+  s+=leg(p.hp,k2,a2,t2,1)+arm(off(p.sh),off(p.el),off(p.ha),1)+seg(p.hp,p.sh,29,SHIRT)+(p.belly?dot([p.sh[0]+6,(p.sh[1]+p.hp[1])/2+5],10+p.belly[0],SHIRT):'')+dot(p.hp,13,PANT)+seg(p.sh,p.hd,11,SKIN)+head(p.hd,'side')+leg(p.hp,p.kn,p.an,p.to)+arm(p.sh,p.el,p.ha);
+ }else{
+  s+=seg([64,70],[64,132],7,'#a8743f')+seg([136,70],[136,132],7,'#a8743f')+seg([64,134],[136,134],10,'#c08a4d')+seg([68,138],[68,184],7,'#8b5e33')+seg([132,138],[132,184],7,'#8b5e33');
+  const [cx,y]=p.s,pin=p.pinch?p.pinch[0]:0,L=[cx-24+pin/2,y+2],R=[cx+24-pin/2,y+2];
+  for(const d of[-1,1])s+=seg([100+d*11,124],[100+d*25,140],19,PANT)+seg([100+d*25,140],[100+d*25,177],12,SKIN)+seg([100+d*25,178],[100+d*27,182],13,'#eef2f7');
+  s+='<path d="M'+(L[0]-3)+' '+y+'Q'+cx+' '+(y-10)+' '+(R[0]+3)+' '+y+'L118 126H82z" fill="'+SHIRT+'" stroke="'+SHIRT+'" stroke-width="7" stroke-linejoin="round"/>'+seg([86,126],[114,126],16,PANT)+seg([cx,y-6],p.hd,13,SKIN)+head(p.hd,F.v)+arm(L,p.le,p.lh)+arm(R,p.re,p.rh);
+  if(F.v==='back')s+='<path d="M92 '+(y+5)+'q'+(6-pin/3)+' 14 0 28M108 '+(y+5)+'q'+(-6+pin/3)+' 14 0 28" stroke="#cfe4ff" stroke-width="2.5" fill="none"/>';
+ }
+ s+=glow;
+ for(const d of F.arrow||[])s+='<path d="'+d+'" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" marker-end="url(#aw'+i+')"/><path d="'+d+'" stroke="#ff8a1f" stroke-width="4" fill="none" stroke-linecap="round"/>';
+ return '<svg viewBox="'+(F.zoom||'0 0 200 200')+'" width="100%" role="img" aria-label="'+F.cap.join(', luego ')+'"><defs><marker id="aw'+i+'" markerWidth="4" markerHeight="4" refX="1.5" refY="2" orient="auto"><path d="M0 0L4 2L0 4z" fill="#ff8a1f"/></marker></defs>'+s+'</svg>'}
+let paused=false;
+const phase=s=>{const c=s%5;return c<1?0:c<2.3?(1-Math.cos(Math.PI*(c-1)/1.3))/2:c<3.6?1:(1+Math.cos(Math.PI*(c-3.6)/1.4))/2};
+let clockA=0;
+function paint(){document.querySelectorAll('.fig').forEach(el=>{const r=el.getBoundingClientRect();if(el.firstChild&&(r.bottom<0||r.top>innerHeight))return;const i=+el.dataset.fig,t=phase(clockA);el.innerHTML=drawFig(i,t,clockA);el.nextElementSibling.textContent=(t<.5?'① ':'② ')+FIG[i].cap[t<.5?0:1]})}
+setInterval(()=>{if(!paused){clockA+=.07;paint()}},70);
+const CHEER=['Respira y empieza con calma. Ya estás aquí.','Muy bien, suelta esos hombros.','Tus piernas te lo van a agradecer.','Cada repetición activa tu circulación.','Fuerza en las piernas, paso a paso.','Tú mandas: firme y sin contener el aire.','Postura de capitán.','Movimiento limpio vale más que rápido.','Sólido como en cubierta.','Buen trabajo, ahora a soltar.','Ya casi terminas.','Último. ¡Misión cumplida!'];
 const GROUP={c:'Calentamiento',e:'Ejercicio',s:'Estiramiento'};
 const dose=e=>{const q=plan(nowWeek()),t=q.sets+' × '+q.reps;return e.d==='dose'?t+' repeticiones':e.d==='dose por pierna'?t+' por pierna':e.d};
-function exCard(e,i){const sec=/15 s/.test(e.d)?15:e.n==='Respiración'?30:0;return '<div class="card"><span class="mut">'+GROUP[e.g]+' · '+(i+1)+' de '+EX.length+'</span><h3>'+e.n+'</h3><div class="pics">'+[e.a,e.b].map((s,k)=>s.replace(/(id="|url\(#)ah/g,'$1m'+i+'_'+k)).join('')+'</div><ol>'+e.t.map(t=>'<li>'+t+'</li>').join('')+'</ol><h3>'+dose(e)+'</h3>'+(e.g==='e'?'<p class="mut">'+plan(nowWeek()).how+'</p>':'')+(sec?'<button data-sec="'+sec+'">⏱ Contar '+sec+' s</button>':'')+'</div>'}
+function exCard(e,i){const sec=/15 s/.test(e.d)?15:e.n==='Respiración'?30:0;return '<div class="card"><span class="mut">'+GROUP[e.g]+' · '+(i+1)+' de '+EX.length+'</span><h3>'+e.n+'</h3><div class="fig" data-fig="'+i+'"></div><p class="cap"></p><p class="cheer">'+CHEER[i%CHEER.length]+'</p><ol>'+e.t.map(t=>'<li>'+t+'</li>').join('')+'</ol><h3>'+dose(e)+'</h3>'+(e.g==='e'?'<p class="mut">'+plan(nowWeek()).how+'</p>':'')+(sec?'<button data-sec="'+sec+'">⏱ Contar '+sec+' s</button>':'')+'</div>'}
 function screen(){if(!run)return views()[tab]();
  if(run.mode==='gallery'){return '<button data-a="exit">‹ Volver</button><h1>Ejercicios paso a paso</h1><div class="warn">Rutina suave, borrador sin aprobación médica. Enséñala a un especialista.</div>'+EX.map(exCard).join('')}
  if(run.mode==='check')return '<button data-a="exit">‹ Volver</button><h1>Antes de empezar</h1><div class="warn">Rutina suave, borrador sin aprobación médica. Sin peso, sin planchas y sin suelo. Usa una silla firme sin ruedas y una pared.</div><div class="card"><label>Dolor ahora (0–10)</label><input type="number" id="before" min="0" max="10" inputmode="numeric"><label>Pierna izquierda</label><select id="leg"><option value="">Selecciona</option><option value="igual">Igual que de costumbre</option><option value="peor">Peor</option><option value="nueva">Debilidad nueva</option></select><label><input type="checkbox" id="alarm">Tengo adormecimiento genital o perineal, o cambio nuevo de vejiga o intestino</label><label><input type="checkbox" id="ack" '+(read('mc48-guided',{}).ack?'checked':'')+'>Sé que no está aprobada por un médico</label><p><button class="gold" data-a="start">Comenzar</button></p><p id="cMsg" role="status"></p></div>';
  if(run.mode==='play'){const e=EX[run.i];return '<div class="row"><button data-a="exit">✕ Salir</button></div><div class="bar" style="margin-top:10px"><i style="width:'+(run.i/EX.length*100)+'%"></i></div>'+exCard(e,run.i)+'<h1 id="clock" role="timer" style="text-align:center"></h1><button class="gold" data-a="did">Hecho, siguiente ›</button><p class="row"><button data-a="prev">‹ Anterior</button><button data-a="skip">Saltar</button></p><div class="warn">Detente si el dolor sube 2 puntos, baja por la pierna o aparece hormigueo o debilidad.</div>'}
  return '<div class="hero">'+scene(1)+'<div><h1>¡Buen trabajo!</h1>'+run.done.size+' de '+EX.length+' movimientos</div></div><div class="card"><label>Dolor al terminar (0–10)</label><input type="number" id="after" min="0" max="10" inputmode="numeric"><p><button class="gold" data-a="finish">Guardar sesión</button></p><p id="fMsg" role="status"></p><button data-a="exit">Salir sin guardar</button></div>'}
 function stageBox(){const q=plan(nowWeek()),r=repeats();return '<h2>Tu nivel actual</h2><div class="card"><strong>Semana '+(q.w+1)+' · '+q.name+': '+q.sets+' × '+q.reps+'</strong><p class="mut">Sube solo cada semana. Si el dolor aumentó o la pierna empeoró, repite la semana.'+(r?' Llevas '+r+' semana(s) repetida(s).':'')+'</p><div class="row"><button data-a="hold">Repetir semana</button>'+(r?'<button data-a="unhold">Quitar repetición</button>':'')+'</div></div>'}
-function render(top){clearInterval(timer);app.innerHTML=screen()+(!run&&tab==='plan'?stageBox():'');$('nav').innerHTML=TABS.map(t=>'<button data-t="'+t[0]+'" class="'+(t[0]===tab?'on':'')+'"><b>'+t[1]+'</b>'+t[2]+'</button>').join('');$('nav').style.display=run&&run.mode!=='gallery'?'none':'flex';if(top!==false)scrollTo(0,0)}
+function render(top){clearInterval(timer);app.innerHTML=screen()+(!run&&tab==='plan'?stageBox():'');paused=false;paint();$('nav').innerHTML=TABS.map(t=>'<button data-t="'+t[0]+'" class="'+(t[0]===tab?'on':'')+'"><b>'+t[1]+'</b>'+t[2]+'</button>').join('');$('nav').style.display=run&&run.mode!=='gallery'?'none':'flex';if(top!==false)scrollTo(0,0)}
 function download(name,type,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
-document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+document.addEventListener('click',ev=>{if(ev.target.closest('.fig')){paused=!paused;return}const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.t){tab=d.t;view=null;run=null;return render()}
  if(d.day!=null){view=+d.day;render(false);return $('dayCard').scrollIntoView({block:'nearest'})}
  if(d.sec){clearInterval(timer);let s=+d.sec;const label=b.textContent;b.textContent='⏱ '+s+' s';timer=setInterval(()=>{s--;b.textContent=s>0?'⏱ '+s+' s':'✓ Listo · repetir';if(s<=0){clearInterval(timer);navigator.vibrate&&navigator.vibrate(400)}},1000);return}
