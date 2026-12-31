@@ -19,6 +19,7 @@ nav button{flex:1;background:none;border:0;font-size:12px;color:var(--mut);paddi
 details{margin:8px 0}summary{cursor:pointer;font-weight:700}.info h3{margin-top:12px;color:var(--gold)}.info .warning,.warn{background:#3b2d0c;border-left:4px solid var(--gold);border-radius:10px;padding:11px;margin:10px 0}.info .good{background:#0f3a2a;border-radius:10px;padding:11px}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 3px;border-bottom:1px solid var(--line);text-align:left}
 .fig{border-radius:16px;overflow:hidden;border:2px solid #f2c14e88;line-height:0;cursor:pointer}.cap{font-size:19px;font-weight:800;color:var(--gold);text-align:center;margin:8px 0;min-height:28px}.cheer{text-align:center;font-style:italic;color:var(--mut);margin:0}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:8px}.steps figure{margin:0;background:#081d36;border:1px solid var(--line);border-radius:12px;overflow:hidden}.steps svg{display:block;width:100%;aspect-ratio:1}.steps figcaption{padding:6px 8px;font-size:14px}.steps figcaption b{display:block;color:var(--gold)}.steps .bad{border-color:var(--bad);grid-column:1/-1;display:flex;align-items:center}.steps .bad svg{width:50%}.steps .bad b{color:var(--bad)}
 </style></head><body><main id="app"></main>
 <nav id="nav"></nav>
 <script>
@@ -112,8 +113,8 @@ function head(p,view){const [x,y]=p;if(view==='back')return dot(p,16,SKIN)+dot([
  if(view==='front')return dot(p,16,SKIN)+hair+dot([x-6,y],2,'#27201c')+dot([x+6,y],2,'#27201c')+'<path d="M'+(x-6)+' '+(y+7)+'q6 5 12 0" stroke="#5a2f22" stroke-width="2" fill="none" stroke-linecap="round"/>';
  return dot(p,15,SKIN)+hair+dot([x+9,y-1],2,'#27201c')+dot([x+15,y+3],3,SKIN)+'<path d="M'+(x+6)+' '+(y+8)+'q4 3 8 0" stroke="#5a2f22" stroke-width="2" fill="none" stroke-linecap="round"/>'}
 const BG='<rect x="0" y="0" width="200" height="200" fill="#123a66"/><rect y="70" width="200" height="60" fill="#3c6d99"/><rect y="104" width="200" height="30" fill="#c98a5c"/><circle cx="166" cy="112" r="20" fill="#ffd777"/><rect y="124" width="200" height="40" fill="#0f4470"/><path d="M0 134q25-5 50 0t50 0 50 0 50 0" stroke="#5c93bd" stroke-width="2" fill="none"/><rect y="156" width="200" height="44" fill="#8a5a36"/><path d="M0 170H200M0 186H200" stroke="#6d4528" stroke-width="1.5"/>';
-function drawFig(i,t,clock){const F=FIG[i],p=mix(F.a,F.b,t);if(F.spin){const g=clock*3.2;p.to=[p.an[0]+18*Math.cos(g),p.an[1]+18*Math.sin(g)]}
- let s=BG;const glow=(F.glow||[]).map(g=>dot(g,17,'#ff8a1f','opacity="'+(.18+.5*t)+'"')+dot(g,9,'#ffb347','opacity="'+(.2+.6*t)+'"')).join('');
+function drawFig(i,t,clock,o={}){const F=FIG[i],p=Object.assign(mix(F.a,F.b,t),o.pose||{});if(F.spin){const g=clock*3.2;p.to=[p.an[0]+18*Math.cos(g),p.an[1]+18*Math.sin(g)]}
+ let s=BG;const glow=(o.pose?[]:F.glow||[]).map(g=>dot(g,17,'#ff8a1f','opacity="'+(.18+.5*t)+'"')+dot(g,9,'#ffb347','opacity="'+(.2+.6*t)+'"')).join('');
  if(F.v==='side'){
   if(F.wall){const x=F.wall==='l'?52:170;s+='<rect x="'+x+'" y="0" width="14" height="186" fill="#d8dee8"/><rect x="'+x+'" y="0" width="3" height="186" fill="#aab4c4"/>'}
   else s+=seg([60,76],[64,134],8,'#a8743f')+seg([62,134],[118,134],9,'#c08a4d')+seg([68,138],[68,184],7,'#8b5e33')+seg([112,138],[112,184],7,'#8b5e33');
@@ -127,8 +128,26 @@ function drawFig(i,t,clock){const F=FIG[i],p=mix(F.a,F.b,t);if(F.spin){const g=c
   if(F.v==='back')s+='<path d="M92 '+(y+5)+'q'+(6-pin/3)+' 14 0 28M108 '+(y+5)+'q'+(-6+pin/3)+' 14 0 28" stroke="#cfe4ff" stroke-width="2.5" fill="none"/>';
  }
  s+=glow;
- for(const d of F.arrow||[])s+='<path d="'+d+'" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" marker-end="url(#aw'+i+')"/><path d="'+d+'" stroke="#ff8a1f" stroke-width="4" fill="none" stroke-linecap="round"/>';
+ for(const d of o.arrow===false||o.pose?[]:F.arrow||[])s+='<path d="'+d+'" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" marker-end="url(#aw'+i+')"/><path d="'+d+'" stroke="#ff8a1f" stroke-width="4" fill="none" stroke-linecap="round"/>';
+ if(o.bad)s+='<rect width="200" height="200" fill="#e0332a" opacity=".16"/><path d="M158 14l28 28M186 14l-28 28" stroke="#e0332a" stroke-width="9" stroke-linecap="round"/>';
  return '<svg viewBox="'+(F.zoom||'0 0 200 200')+'" width="100%" role="img" aria-label="'+F.cap.join(', luego ')+'"><defs><marker id="aw'+i+'" markerWidth="4" markerHeight="4" refX="1.5" refY="2" orient="auto"><path d="M0 0L4 2L0 4z" fill="#ff8a1f"/></marker></defs>'+s+'</svg>'}
+const SEQ=[
+[[[0],'Siéntate con respaldo y pon la mano en el abdomen'],[[.5],'Toma aire por la nariz, poco a poco'],[[1],'El abdomen se infla y empuja la mano'],[[.5],'Suelta el aire despacio por la boca'],[{sh:[82,68],hd:[82,40]},'No subas los hombros ni aguantes el aire']],
+[[[0],'Brazos relajados a los lados'],[[.5],'Sube los hombros hacia las orejas'],[[1],'Llévalos hacia atrás, sin arquear'],[[.5],'Bájalos y relaja'],[{hd:[100,64]},'No agaches la cabeza']],
+[[[1,0],'Levanta un poco el pie, punta al frente'],[[1,.49],'Lleva la punta hacia abajo'],[[1,.98],'Sigue hacia atrás'],[[1,1.47],'Sube y completa el círculo'],[{kn:[130,108],an:[152,146]},'No muevas la rodilla, solo el tobillo']],
+[[SIT,'Pies apoyados, separados al ancho de cadera'],[[0],'Sube las puntas; talones en el piso'],[SIT,'Regresa el pie plano'],[[1],'Sube los talones; puntas en el piso'],[{kn:[128,108],an:[130,156],to:[149,160]},'No despegues todo el pie']],
+[[[0],'Siéntate derecho con la espalda apoyada'],[[.5],'Estira una rodilla despacio'],[[1],'Llega hasta donde sea cómodo y sostén 2 s'],[[.5],'Baja sin dejar caer el pie'],[{hd:[58,54],sh:[66,82],kn:[128,104],an:[168,82],to:[168,62]},'No te eches atrás ni subas de más']],
+[[[0],'Siéntate con los pies apoyados'],[[.5],'Aprieta los glúteos poco a poco'],[[1],'Sostén 3 s sin dejar de respirar'],[[0],'Suelta por completo'],[{hp:[84,110],sh:[84,66],hd:[84,38]},'No te levantes del asiento']],
+[[[0],'Siéntate derecho, brazos a los lados'],[[.5],'Lleva los hombros un poco atrás'],[[1],'Junta las escápulas 2 s'],[[.5],'Suelta despacio'],[{s:[100,66],le:[60,82],lh:[52,104],re:[140,82],rh:[148,104],hd:[100,46]},'No subas los hombros']],
+[[[0],'Espalda en la pared, pies un poco adelante'],[[.5],'Sube los brazos por el frente'],[[1],'Detente a la altura de los hombros'],[[.5],'Baja despacio'],[{el:[94,38],ha:[106,12]},'No subas sobre la cabeza ni arquees']],
+[[[0],'Manos en la pared y pies en el piso'],[[.5],'Empuja el piso con las puntas'],[[1],'Talones arriba y cuerpo derecho'],[[.5],'Baja controlando'],[{hp:[92,114],sh:[112,70],hd:[124,46]},'No saques la cadera']],
+[[[0],'Un pie adelante y otro atrás'],[[.5],'Dobla poco a poco la rodilla de adelante'],[[1],'Talón de atrás pegado: mantén 15 s'],[[0],'Regresa y cambia de pierna'],[{an2:[50,160],to2:[62,182]},'No despegues el talón de atrás']],
+[[[0],'Siéntate derecho, hombros abajo'],[[.5],'Lleva un brazo al frente del pecho'],[[1],'Ayúdalo con la otra mano: 15 s'],[[.5],'Suelta y cambia de brazo'],[{hd:[120,52],s:[112,80]},'No gires ni inclines el tronco']],
+[[[0],'Mira al frente con los hombros abajo'],[[.5],'Inclina la cabeza despacio'],[[1],'Sin forzar, mantén 15 s'],[[.5],'Regresa al centro y cambia de lado'],[{hd:[82,58],re:[134,56],rh:[96,38]},'No jales la cabeza con la mano']]];
+function steps(i){const F=FIG[i];return '<div class="steps">'+SEQ[i].map(([q,text],k)=>{const bad=k===4;let svg;
+ if(Array.isArray(q))svg=drawFig(i,q[0],q[1]||0,{arrow:k===1||!!F.spin});
+ else svg=drawFig(i,bad?1:0,0,{pose:q,bad});
+ return '<figure class="'+(bad?'bad':'')+'">'+svg.replace(/aw(?=\d)/g,'aw'+k+'x')+'<figcaption><b>'+(bad?'✕ Evita':'Paso '+(k+1))+'</b> '+text+'</figcaption></figure>'}).join('')+'</div>'}
 let paused=false;
 const phase=s=>{const c=s%5;return c<1?0:c<2.3?(1-Math.cos(Math.PI*(c-1)/1.3))/2:c<3.6?1:(1+Math.cos(Math.PI*(c-3.6)/1.4))/2};
 let clockA=0;
@@ -137,7 +156,7 @@ setInterval(()=>{if(!paused){clockA+=.07;paint()}},70);
 const CHEER=['Respira y empieza con calma. Ya estás aquí.','Muy bien, suelta esos hombros.','Tus piernas te lo van a agradecer.','Cada repetición activa tu circulación.','Fuerza en las piernas, paso a paso.','Tú mandas: firme y sin contener el aire.','Postura de capitán.','Movimiento limpio vale más que rápido.','Sólido como en cubierta.','Buen trabajo, ahora a soltar.','Ya casi terminas.','Último. ¡Misión cumplida!'];
 const GROUP={c:'Calentamiento',e:'Ejercicio',s:'Estiramiento'};
 const dose=e=>{const q=plan(nowWeek()),t=q.sets+' × '+q.reps;return e.d==='dose'?t+' repeticiones':e.d==='dose por pierna'?t+' por pierna':e.d};
-function exCard(e,i){const sec=/15 s/.test(e.d)?15:e.n==='Respiración'?30:0;return '<div class="card"><span class="mut">'+GROUP[e.g]+' · '+(i+1)+' de '+EX.length+'</span><h3>'+e.n+'</h3><div class="fig" data-fig="'+i+'"></div><p class="cap"></p><p class="cheer">'+CHEER[i%CHEER.length]+'</p><ol>'+e.t.map(t=>'<li>'+t+'</li>').join('')+'</ol><h3>'+dose(e)+'</h3>'+(e.g==='e'?'<p class="mut">'+plan(nowWeek()).how+'</p>':'')+(sec?'<button data-sec="'+sec+'">⏱ Contar '+sec+' s</button>':'')+'</div>'}
+function exCard(e,i){const sec=/15 s/.test(e.d)?15:e.n==='Respiración'?30:0;return '<div class="card"><span class="mut">'+GROUP[e.g]+' · '+(i+1)+' de '+EX.length+'</span><h3>'+e.n+'</h3><div class="fig" data-fig="'+i+'"></div><p class="cap"></p><p class="cheer">'+CHEER[i%CHEER.length]+'</p><h3 style="margin-top:14px">Paso a paso</h3>'+steps(i)+'<h3>'+dose(e)+'</h3>'+(e.g==='e'?'<p class="mut">'+plan(nowWeek()).how+'</p>':'')+(sec?'<button data-sec="'+sec+'">⏱ Contar '+sec+' s</button>':'')+'</div>'}
 function screen(){if(!run)return views()[tab]();
  if(run.mode==='gallery'){return '<button data-a="exit">‹ Volver</button><h1>Ejercicios paso a paso</h1><div class="warn">Rutina suave, borrador sin aprobación médica. Enséñala a un especialista.</div>'+EX.map(exCard).join('')}
  if(run.mode==='check')return '<button data-a="exit">‹ Volver</button><h1>Antes de empezar</h1><div class="warn">Rutina suave, borrador sin aprobación médica. Sin peso, sin planchas y sin suelo. Usa una silla firme sin ruedas y una pared.</div><div class="card"><label>Dolor ahora (0–10)</label><input type="number" id="before" min="0" max="10" inputmode="numeric"><label>Pierna izquierda</label><select id="leg"><option value="">Selecciona</option><option value="igual">Igual que de costumbre</option><option value="peor">Peor</option><option value="nueva">Debilidad nueva</option></select><label><input type="checkbox" id="alarm">Tengo adormecimiento genital o perineal, o cambio nuevo de vejiga o intestino</label><label><input type="checkbox" id="ack" '+(read('mc48-guided',{}).ack?'checked':'')+'>Sé que no está aprobada por un médico</label><p><button class="gold" data-a="start">Comenzar</button></p><p id="cMsg" role="status"></p></div>';
