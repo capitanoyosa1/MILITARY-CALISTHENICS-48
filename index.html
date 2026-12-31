@@ -156,7 +156,7 @@ function paint(){document.querySelectorAll('.fig').forEach(el=>{const r=el.getBo
 setInterval(()=>{if(!paused){clockA+=.07;paint()}},70);
 const CHEER=['Respira y empieza con calma. Ya estás aquí.','Muy bien, suelta esos hombros.','Tus piernas te lo van a agradecer.','Cada repetición activa tu circulación.','Fuerza en las piernas, paso a paso.','Tú mandas: firme y sin contener el aire.','Postura de capitán.','Movimiento limpio vale más que rápido.','Sólido como en cubierta.','Buen trabajo, ahora a soltar.','Ya casi terminas.','Último. ¡Misión cumplida!'];
 for(const a of [EX,FIG,SEQ,CHEER])a.splice(2,1);
-const HOMBRE='Fotografía realista, el mismo hombre mexicano de 48 años, 1.67 m, complexión robusta de 87 kg, cabello corto entrecano, playera azul marino, short negro y tenis blancos. Fondo liso claro, silla firme de madera sin ruedas, cuerpo completo visible.';
+const HOMBRE='Usa la imagen adjunta como referencia del personaje: mismo rostro, cabello rizado oscuro con canas a los lados, bigote y piocha, y el mismo estilo de ilustración. Hombre de 48 años, 1.67 m, complexión robusta de 87 kg, cintura de 107 cm. Ropa deportiva estilo militar: playera verde olivo, pantalón deportivo negro y tenis, sin insignias, galones ni textos. Fondo liso claro, silla firme de madera sin ruedas, cuerpo completo visible.';
 const SHOT=[
 ['De perfil',['sentado con respaldo, una mano en el abdomen','toma aire por la nariz','el abdomen se infla y empuja la mano','suelta el aire por la boca']],
 ['De PERFIL (vista lateral) para que se vea el giro del hombro',['sentado, hombros relajados','hombros arriba, hacia las orejas','hombros hacia atrás','hombros abajo y relajados']],
@@ -170,8 +170,8 @@ const SHOT=[
 ['De frente',['sentado derecho','un brazo cruzado frente al pecho','la otra mano lo sostiene suavemente','suelta']],
 ['De frente',['mira al frente, hombros abajo','inclina la cabeza hacia un hombro sin usar las manos','sostiene 15 segundos','regresa al centro']]];
 const prompt_=i=>HOMBRE+' '+SHOT[i][0]+'. Collage de '+SHOT[i][1].length+' cuadros numerados en orden: '+SHOT[i][1].map((t,k)=>(k+1)+') '+t).join('; ')+'. Misma persona, ropa, fondo y ángulo en todos los cuadros. Flecha naranja que muestre el movimiento. Sin textos.';
-const BODY=['complexión robusta de 87 kg, abdomen prominente','complexión media de 82 kg, abdomen menos prominente','complexión más delgada de 77 kg, abdomen reducido y postura erguida'];
-const promptBody=i=>HOMBRE.replace('complexión robusta de 87 kg',BODY[i])+' De pie, de frente y relajado. Sin textos.';
+const BODY=['complexión robusta de 87 kg, cintura de 107 cm','complexión media de 82 kg, abdomen menos prominente','complexión más delgada de 77 kg, abdomen reducido y postura erguida'];
+const promptBody=i=>HOMBRE.replace('complexión robusta de 87 kg, cintura de 107 cm',BODY[i])+' De pie, de frente y relajado. Sin textos.';
 const img=k=>{try{const v=localStorage.getItem('mc48-img-'+k)||'';return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v)?v:''}catch(e){return ''}};
 const tools=(k,has)=>'<div class="row" style="margin:8px 0"><button type="button" data-copy="'+k+'">📋 Copiar instrucción IA</button><label class="btn" style="margin:0;text-align:center">🖼 '+(has?'Cambiar':'Subir')+' imagen<input type="file" accept="image/*" data-img="'+k+'" hidden></label></div>'+(has?'<button type="button" data-noimg="'+k+'">Quitar imagen</button>':'');
 function media(i){const own=img('e'+i);return own?'<img class="own" src="'+own+'" alt="Pasos de '+EX[i].n+'"><ol>'+SHOT[i][1].map(t=>'<li>'+t.charAt(0).toUpperCase()+t.slice(1).replace(' (marca la zona en naranja)','')+'</li>').join('')+'</ol>'+tools('e'+i,true):'<div class="fig" data-fig="'+i+'"></div><p class="cap"></p>'+tools('e'+i,false)+'<h3 style="margin-top:14px">Paso a paso</h3>'+steps(i)}
